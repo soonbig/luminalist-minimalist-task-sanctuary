@@ -80,7 +80,8 @@ function runSetupCommands() {
     const commands = [
     "bun add @dnd-kit/utilities@^3.2.0",
     "bun add canvas-confetti@^1.9.0",
-    "bun add @types/canvas-confetti@^1.9.0"
+    "bun add @types/canvas-confetti@^1.9.0",
+    "bun add canvas-confetti @types/canvas-confetti"
 ];
     
     if (commands.length === 0) {
