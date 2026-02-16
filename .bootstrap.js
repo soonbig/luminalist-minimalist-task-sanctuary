@@ -77,12 +77,7 @@ function updateWranglerJsonc() {
 }
 
 function runSetupCommands() {
-    const commands = [
-    "bun add @dnd-kit/utilities@^3.2.0",
-    "bun add canvas-confetti@^1.9.0",
-    "bun add @types/canvas-confetti@^1.9.0",
-    "bun add canvas-confetti @types/canvas-confetti"
-];
+    const commands = [];
     
     if (commands.length === 0) {
         console.log('⊘ No setup commands to run');
