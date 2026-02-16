@@ -7,18 +7,24 @@ export interface Task {
   completed: boolean;
   priority: Priority;
   createdAt: number;
+  completedAt?: number;
 }
 interface TaskState {
   tasks: Task[];
+  hasHydrated: boolean;
+  setHasHydrated: (state: boolean) => void;
   addTask: (title: string, priority?: Priority) => void;
   toggleTask: (id: string) => void;
   deleteTask: (id: string) => void;
   clearCompleted: () => void;
+  reorderTasks: (tasks: Task[]) => void;
 }
 export const useTaskStore = create<TaskState>()(
   persist(
     (set) => ({
       tasks: [],
+      hasHydrated: false,
+      setHasHydrated: (state) => set({ hasHydrated: state }),
       addTask: (title, priority = 'medium') =>
         set((state) => ({
           tasks: [
@@ -35,7 +41,13 @@ export const useTaskStore = create<TaskState>()(
       toggleTask: (id) =>
         set((state) => ({
           tasks: state.tasks.map((task) =>
-            task.id === id ? { ...task, completed: !task.completed } : task
+            task.id === id 
+              ? { 
+                  ...task, 
+                  completed: !task.completed,
+                  completedAt: !task.completed ? Date.now() : undefined 
+                } 
+              : task
           ),
         })),
       deleteTask: (id) =>
@@ -46,10 +58,15 @@ export const useTaskStore = create<TaskState>()(
         set((state) => ({
           tasks: state.tasks.filter((task) => !task.completed),
         })),
+      reorderTasks: (newTasks) =>
+        set({ tasks: newTasks }),
     }),
     {
       name: 'luminalist-tasks',
       storage: createJSONStorage(() => localStorage),
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true);
+      },
     }
   )
 );

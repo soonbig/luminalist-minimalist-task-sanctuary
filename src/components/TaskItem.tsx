@@ -5,12 +5,39 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { Task, useTaskStore } from '@/store/useTaskStore';
 import { cn } from '@/lib/utils';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import confetti from 'canvas-confetti';
 interface TaskItemProps {
   task: Task;
 }
 export function TaskItem({ task }: TaskItemProps) {
   const toggleTask = useTaskStore((s) => s.toggleTask);
   const deleteTask = useTaskStore((s) => s.deleteTask);
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging
+  } = useSortable({ id: task.id, disabled: task.completed });
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 50 : 'auto',
+  };
+  const handleToggle = () => {
+    if (!task.completed) {
+      confetti({
+        particleCount: 80,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#6366F1', '#A855F7', '#EC4899']
+      });
+    }
+    toggleTask(task.id);
+  };
   const priorityColors = {
     low: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
     medium: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
@@ -18,20 +45,33 @@ export function TaskItem({ task }: TaskItemProps) {
   };
   return (
     <motion.div
+      ref={setNodeRef}
+      style={style}
       layout
       initial={{ opacity: 0, scale: 0.95, y: 10 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
       className={cn(
         "group flex items-center gap-4 p-4 rounded-2xl border transition-all duration-300",
-        "bg-card/40 backdrop-blur-sm border-border/50 hover:border-primary/20 hover:shadow-soft",
+        "bg-card/40 backdrop-blur-sm border-border/50 hover:border-primary/20",
+        isDragging && "shadow-glow opacity-90 scale-[1.02] border-primary/40",
+        !isDragging && "hover:shadow-soft",
         task.completed && "bg-muted/30"
       )}
     >
-      <div className="flex items-center gap-3 flex-1">
+      {!task.completed && (
+        <div 
+          {...attributes} 
+          {...listeners} 
+          className="cursor-grab active:cursor-grabbing p-1 -ml-2 text-muted-foreground/30 hover:text-muted-foreground/60 transition-colors"
+        >
+          <GripVertical className="h-4 w-4" />
+        </div>
+      )}
+      <div className="flex items-center gap-3 flex-1 min-w-0">
         <Checkbox
           checked={task.completed}
-          onCheckedChange={() => toggleTask(task.id)}
+          onCheckedChange={handleToggle}
           className="w-5 h-5 rounded-full border-2 border-primary/20 data-[state=checked]:bg-primary data-[state=checked]:border-primary transition-colors"
         />
         <div className="flex flex-col min-w-0">
